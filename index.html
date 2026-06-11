@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أذكار المسلم</title>
+  <meta name="description" content="تطبيق أذكار المسلم - حصن المسلم من القرآن والسنة" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#085041" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --teal-50: #E1F5EE; --teal-200: #5DCAA5; --teal-400: #1D9E75;
+      --teal-600: #0F6E56; --teal-800: #085041; --teal-900: #04342C;
+      --amber-200: #EF9F27; --amber-400: #BA7517;
+      --gold: #C9973A;
+      --bg: #ffffff; --bg2: #f5f5f5; --text: #1a1a1a; --text2: #555;
+      --border: rgba(0,0,0,0.12);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121212; --bg2: #1e1e1e; --text: #f0f0f0; --text2: #aaa;
+        --border: rgba(255,255,255,0.1);
+      }
+    }
+    html, body { height: 100%; font-family: 'Noto Naskh Arabic', 'Traditional Arabic', 'Segoe UI', serif; background: var(--bg2); }
+    .app { max-width: 480px; margin: 0 auto; min-height: 100vh; background: var(--bg); display: flex; flex-direction: column; }
+
+    /* HEADER */
+    .header { background: var(--teal-800); padding: 20px 20px 14px; text-align: center; position: relative; overflow: hidden; }
+    .header::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(45deg, transparent, transparent 8px, rgba(255,255,255,0.02) 8px, rgba(255,255,255,0.02) 9px); }
+    .header-title { color: var(--amber-200); font-size: 24px; font-weight: 600; position: relative; letter-spacing: 1px; }
+    .header-sub { color: rgba(255,255,255,0.6); font-size: 13px; margin-top: 4px; position: relative; }
+    .divider-ornament { text-align: center; color: var(--gold); font-size: 18px; letter-spacing: 8px; padding: 6px 0 2px; background: var(--teal-800); }
+
+    /* NAV */
+    .nav { display: flex; background: var(--teal-900); border-bottom: 0.5px solid rgba(255,255,255,0.1); overflow-x: auto; scrollbar-width: none; }
+    .nav::-webkit-scrollbar { display: none; }
+    .nav-btn { flex: 1; min-width: 72px; padding: 10px 4px 8px; background: none; border: none; cursor: pointer; color: rgba(255,255,255,0.5); font-family: inherit; font-size: 11px; border-bottom: 2px solid transparent; transition: all 0.2s; white-space: nowrap; }
+    .nav-btn.active { color: var(--amber-200); border-bottom-color: var(--amber-200); }
+    .nav-btn i { display: block; font-size: 18px; margin-bottom: 2px; }
+
+    /* PAGES */
+    .content { flex: 1; overflow-y: auto; }
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ZIKR CARDS */
+    .zikr-card { border-bottom: 0.5px solid var(--border); padding: 18px 20px 14px; background: var(--bg); transition: background 0.15s; }
+    .zikr-card:hover { background: var(--bg2); }
+    .zikr-title { font-size: 12px; color: var(--teal-600); font-weight: 600; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .zikr-title::before { content: ''; display: inline-block; width: 3px; height: 14px; background: var(--teal-400); border-radius: 2px; }
+    .zikr-text { font-size: 20px; line-height: 2.1; color: var(--text); margin-bottom: 10px; }
+    .zikr-footer { display: flex; align-items: center; justify-content: space-between; }
+    .zikr-meta { font-size: 11px; color: var(--text2); }
+    .counter-btn { display: flex; align-items: center; gap: 8px; background: var(--teal-50); border: 0.5px solid var(--teal-200); border-radius: 20px; padding: 5px 12px 5px 8px; cursor: pointer; transition: all 0.15s; font-family: inherit; }
+    .counter-btn:hover { background: var(--teal-200); }
+    .counter-btn:active { transform: scale(0.96); }
+    .counter-num { font-size: 14px; font-weight: 600; color: var(--teal-800); min-width: 20px; text-align: center; }
+    .counter-max { font-size: 11px; color: var(--teal-600); }
+    .done-badge { background: var(--teal-50); border: 0.5px solid var(--teal-200); border-radius: 20px; padding: 5px 12px; font-size: 12px; color: var(--teal-800); display: flex; align-items: center; gap: 5px; }
+
+    .section-header { padding: 14px 20px 8px; font-size: 13px; color: var(--teal-600); font-weight: 600; background: var(--bg2); border-bottom: 0.5px solid var(--border); display: flex; align-items: center; gap: 8px; }
+    .section-header i { font-size: 16px; }
+
+    /* TASBIH */
+    .tasbih-page { padding: 24px 20px; text-align: center; }
+    .tasbih-name { font-size: 22px; color: var(--text); margin-bottom: 20px; font-weight: 600; }
+    .tasbih-target { display: flex; gap: 8px; justify-content: center; margin-bottom: 24px; flex-wrap: wrap; }
+    .target-btn { background: var(--bg2); border: 0.5px solid var(--border); border-radius: 16px; padding: 5px 18px; cursor: pointer; font-family: inherit; font-size: 14px; color: var(--text2); transition: all 0.15s; }
+    .target-btn.active { background: var(--teal-50); border-color: var(--teal-400); color: var(--teal-800); font-weight: 600; }
+    .tasbih-circle { width: 200px; height: 200px; border-radius: 50%; background: var(--teal-800); border: 4px solid var(--gold); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 8px; cursor: pointer; transition: all 0.1s; box-shadow: 0 0 0 10px var(--teal-50); user-select: none; }
+    .tasbih-circle:active { transform: scale(0.95); background: var(--teal-900); }
+    .tasbih-count { font-size: 56px; font-weight: 700; color: var(--amber-200); line-height: 1; }
+    .tasbih-label { font-size: 13px; color: rgba(255,255,255,0.6); margin-top: 4px; }
+    .progress-bar-wrap { background: var(--teal-50); border-radius: 8px; height: 7px; margin: 20px 0 8px; overflow: hidden; }
+    .progress-bar { height: 100%; background: var(--teal-400); border-radius: 8px; transition: width 0.3s; }
+    .tasbih-controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+    .tasbih-btn { background: var(--bg2); border: 0.5px solid var(--border); border-radius: 10px; padding: 9px 16px; cursor: pointer; font-family: inherit; font-size: 13px; color: var(--text); display: flex; align-items: center; gap: 6px; transition: all 0.15s; }
+    .tasbih-btn:hover { background: var(--teal-50); border-color: var(--teal-200); color: var(--teal-800); }
+    .tasbih-btn i { font-size: 16px; }
+
+    /* DUA */
+    .dua-card { margin: 14px 16px 0; background: var(--bg); border: 0.5px solid var(--border); border-radius: 12px; padding: 16px; }
+    .dua-category { font-size: 11px; color: var(--teal-600); font-weight: 600; margin-bottom: 8px; }
+    .dua-arabic { font-size: 19px; line-height: 2.1; color: var(--text); margin-bottom: 10px; }
+    .dua-translation { font-size: 12px; color: var(--text2); line-height: 1.8; border-top: 0.5px solid var(--border); padding-top: 8px; }
+
+    .empty-last { height: 32px; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-title">أذكار المسلم</div>
+    <div class="header-sub">حصن المسلم من القرآن والسنة</div>
+  </div>
+  <div class="divider-ornament">❦ ✦ ❦</div>
+
+  <nav class="nav">
+    <button class="nav-btn active" onclick="switchPage('morning',this)"><i class="ti ti-sun"></i>الصباح</button>
+    <button class="nav-btn" onclick="switchPage('evening',this)"><i class="ti ti-moon"></i>المساء</button>
+    <button class="nav-btn" onclick="switchPage('prayer',this)"><i class="ti ti-building-mosque"></i>الصلاة</button>
+    <button class="nav-btn" onclick="switchPage('tasbih',this)"><i class="ti ti-circle-dotted"></i>السبحة</button>
+    <button class="nav-btn" onclick="switchPage('dua',this)"><i class="ti ti-hand-stop"></i>أدعية</button>
+  </nav>
+
+  <div class="content">
+    <div id="page-morning" class="page active"></div>
+    <div id="page-evening" class="page"></div>
+    <div id="page-prayer" class="page"></div>
+
+    <div id="page-tasbih" class="page">
+      <div class="tasbih-page">
+        <div class="tasbih-name" id="tasbih-name">سبحان الله</div>
+        <div class="tasbih-target">
+          <button class="target-btn active" onclick="setTarget(33,this)">٣٣</button>
+          <button class="target-btn" onclick="setTarget(99,this)">٩٩</button>
+          <button class="target-btn" onclick="setTarget(100,this)">١٠٠</button>
+          <button class="target-btn" onclick="setTarget(0,this)">حر</button>
+        </div>
+        <div class="tasbih-circle" onclick="tapTasbih()" id="tasbih-circle">
+          <div class="tasbih-count" id="tasbih-count">٠</div>
+          <div class="tasbih-label" id="tasbih-lbl">اضغط للتسبيح</div>
+        </div>
+        <div class="progress-bar-wrap" id="prog-wrap">
+          <div class="progress-bar" id="prog-bar" style="width:0%"></div>
+        </div>
+        <div class="tasbih-controls">
+          <button class="tasbih-btn" onclick="changeTasbih('سبحان الله')"><i class="ti ti-star"></i>سبحان الله</button>
+          <button class="tasbih-btn" onclick="changeTasbih('الحمد لله')"><i class="ti ti-heart"></i>الحمد لله</button>
+          <button class="tasbih-btn" onclick="changeTasbih('الله أكبر')"><i class="ti ti-brightness"></i>الله أكبر</button>
+          <button class="tasbih-btn" onclick="changeTasbih('لا إله إلا الله')"><i class="ti ti-infinity"></i>لا إله إلا الله</button>
+          <button class="tasbih-btn" onclick="resetTasbih()"><i class="ti ti-refresh"></i>إعادة</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="page-dua" class="page">
+      <div class="section-header"><i class="ti ti-hand-stop"></i>أدعية مأثورة</div>
+      <div id="dua-list"></div>
+      <div class="empty-last"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const toAr = n => n.toString().replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+
+const morningAzkar = [
+  {title:'الاستيقاظ من النوم',text:'الحَمْدُ للهِ الذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ',count:1,source:'رواه البخاري'},
+  {title:'آية الكرسي',text:'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ',count:1,source:'رواه البخاري'},
+  {title:'تسبيح الصباح',text:'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',count:100,source:'رواه مسلم'},
+  {title:'الإخلاص والمعوذتان',text:'قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ',count:3,source:'رواه أبو داود'},
+  {title:'دعاء الصباح',text:'اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ',count:1,source:'رواه أبو داود'},
+  {title:'سيد الاستغفار',text:'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ',count:1,source:'رواه البخاري'},
+  {title:'الاستعاذة من الشيطان',text:'أَعُوذُ بِاللَّهِ السَّمِيعِ الْعَلِيمِ مِنَ الشَّيْطَانِ الرَّجِيمِ',count:3,source:'رواه الترمذي'},
+];
+const eveningAzkar = [
+  {title:'ذكر المساء',text:'اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ',count:1,source:'رواه أبو داود'},
+  {title:'آية الكرسي مساءً',text:'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ',count:1,source:'رواه البخاري'},
+  {title:'التسبيح المسائي',text:'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ',count:3,source:'رواه مسلم'},
+  {title:'الاستعاذة مساءً',text:'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ',count:3,source:'رواه مسلم'},
+  {title:'الصلاة على النبي',text:'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ',count:10,source:'رواه الطبراني'},
+];
+const prayerAzkar = [
+  {title:'بعد الصلاة - التسبيح',text:'سُبْحَانَ اللَّهِ',count:33,source:'رواه مسلم'},
+  {title:'بعد الصلاة - الحمد',text:'الحَمْدُ للهِ',count:33,source:'رواه مسلم'},
+  {title:'بعد الصلاة - التكبير',text:'اللَّهُ أَكْبَرُ',count:34,source:'رواه مسلم'},
+  {title:'بعد الصلاة - الختم',text:'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',count:1,source:'رواه مسلم'},
+  {title:'قبل الدخول للمسجد',text:'اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ',count:1,source:'رواه مسلم'},
+  {title:'بعد الأذان',text:'اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ وَالصَّلَاةِ الْقَائِمَةِ',count:1,source:'رواه البخاري'},
+];
+const duas = [
+  {cat:'دعاء الكرب',text:'لَا إِلَهَ إِلَّا اللَّهُ الْعَظِيمُ الْحَلِيمُ، لَا إِلَهَ إِلَّا اللَّهُ رَبُّ الْعَرْشِ الْعَظِيمِ',trans:'لا معبود بحق إلا الله العظيم الحليم'},
+  {cat:'دعاء السفر',text:'اللَّهُمَّ إِنَّا نَسْأَلُكَ فِي سَفَرِنَا هَذَا الْبِرَّ وَالتَّقْوَى',trans:'نسأل الله البر والتقوى في أسفارنا'},
+  {cat:'دعاء دخول البيت',text:'اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ الْمَوْلَجِ وَخَيْرَ الْمَخْرَجِ',trans:'نسأل الله خير الدخول والخروج'},
+  {cat:'دعاء الاستخارة',text:'اللَّهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ، وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ',trans:'نفوض الأمر لله في اختيار الأمور'},
+  {cat:'دعاء الرزق',text:'اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ، وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ',trans:'نسأل الله الرزق الحلال والغنى عن الناس'},
+  {cat:'دعاء المريض',text:'اللَّهُمَّ رَبَّ النَّاسِ، أَذْهِبِ الْبَأْسَ، اشْفِهِ وَأَنْتَ الشَّافِي',trans:'الشفاء من الله وحده وهو الشافي'},
+];
+
+const counters = {};
+
+function renderCard(z, key) {
+  const done = counters[key] >= z.count;
+  const footer = done
+    ? `<span class="done-badge"><i class="ti ti-check"></i> مكتمل</span>`
+    : `<button class="counter-btn" onclick="tap('${key}',${z.count})">
+        <i class="ti ti-hand-click" style="font-size:15px;color:#085041"></i>
+        <span class="counter-num">${toAr(counters[key])}</span>
+        <span class="counter-max">/ ${toAr(z.count)}</span>
+       </button>`;
+  return `<div class="zikr-title">${z.title}</div>
+    <div class="zikr-text">${z.text}</div>
+    <div class="zikr-footer"><span class="zikr-meta">${z.source}</span>${footer}</div>`;
+}
+
+function renderAzkar(azkar, pageId) {
+  const page = document.getElementById('page-' + pageId);
+  page.innerHTML = '';
+  azkar.forEach((z, i) => {
+    const key = pageId + '_' + i;
+    if (!counters[key]) counters[key] = 0;
+    const div = document.createElement('div');
+    div.className = 'zikr-card';
+    div.innerHTML = renderCard(z, key);
+    page.appendChild(div);
+  });
+  page.appendChild(Object.assign(document.createElement('div'), {className:'empty-last'}));
+}
+
+function tap(key, max) {
+  counters[key] = Math.min((counters[key]||0)+1, max);
+  const [pageId] = key.split('_');
+  const idx = parseInt(key.split('_')[1]);
+  const pages = {morning:morningAzkar,evening:eveningAzkar,prayer:prayerAzkar};
+  const card = document.querySelectorAll('#page-'+pageId+' .zikr-card')[idx];
+  if (card) card.innerHTML = renderCard(pages[pageId][idx], key);
+}
+
+function renderDuas() {
+  document.getElementById('dua-list').innerHTML =
+    duas.map(d=>`<div class="dua-card"><div class="dua-category">${d.cat}</div><div class="dua-arabic">${d.text}</div><div class="dua-translation">${d.trans}</div></div>`).join('')
+    + '<div style="height:20px"></div>';
+}
+
+let tasbihCount=0, tasbihTarget=33;
+function tapTasbih() {
+  tasbihCount++;
+  document.getElementById('tasbih-count').textContent = toAr(tasbihCount);
+  if (tasbihTarget>0) {
+    document.getElementById('prog-bar').style.width = Math.min(tasbihCount/tasbihTarget*100,100)+'%';
+    document.getElementById('tasbih-lbl').textContent = tasbihCount>=tasbihTarget ? '✓ مكتمل' : 'تبقّى '+toAr(tasbihTarget-tasbihCount);
+  } else { document.getElementById('tasbih-lbl').textContent = toAr(tasbihCount); }
+}
+function resetTasbih() {
+  tasbihCount=0;
+  document.getElementById('tasbih-count').textContent='٠';
+  document.getElementById('prog-bar').style.width='0%';
+  document.getElementById('tasbih-lbl').textContent='اضغط للتسبيح';
+}
+function changeTasbih(name) { document.getElementById('tasbih-name').textContent=name; resetTasbih(); }
+function setTarget(n,btn) {
+  tasbihTarget=n;
+  document.querySelectorAll('.target-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('prog-wrap').style.display = n===0?'none':'';
+  resetTasbih();
+}
+function switchPage(id,btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+renderAzkar(morningAzkar,'morning');
+renderAzkar(eveningAzkar,'evening');
+renderAzkar(prayerAzkar,'prayer');
+renderDuas();
+</script>
+</body>
+</html>
